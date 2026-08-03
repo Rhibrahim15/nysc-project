@@ -1,216 +1,145 @@
 <?php
     ob_start();
-    //Include pagination class file
-    include('../phpclasses/pagination.php');
-
     include('../inc/header.php');
 
-    $action = mysqli_real_escape_String($db_connect, $_POST['action']);
+    $action = "";
+    if (isset($_POST['action'])) {
+        $action = mysqli_real_escape_string($db_connect, $_POST['action']);
+    }
 
     if($action == "retrieve"){    
-        $record_id = mysqli_real_escape_String($db_connect, $_POST['record_id']);
+        $record_id = mysqli_real_escape_string($db_connect, $_POST['record_id']);
         
-        $getinfo = mysqli_query($db_connect, "SELECT * FROM sharp_emp WHERE id = '$record_id' ");
+        $getinfo = mysqli_query($db_connect, "SELECT c.*, p.platoon_name, p.platoon_officer, s.skill_name, s.instructor_name 
+                                              FROM corps_members c 
+                                              LEFT JOIN platoons p ON c.platoon_number = p.platoon_number 
+                                              LEFT JOIN saed_skills s ON c.saed_skill_id = s.skill_id 
+                                              WHERE c.id = '$record_id' LIMIT 1");
         $getinfocount = mysqli_num_rows($getinfo);
 
         if($getinfocount == 1){
             if($fetch = mysqli_fetch_assoc($getinfo)){
-                $employee_id = $fetch['employee_id'];
+                $state_code = $fetch['state_code'];
+                $call_up = $fetch['call_up_number'];
                 $firstname = $fetch['first_name'];
                 $middlename = $fetch['middle_name'];
                 $lastname = $fetch['last_name'];
                 $phone = $fetch['phone'];
-                $employee_image = $fetch['employee_image'];
-                $id_type = $fetch['id_type'];
-                $id_number = $fetch['id_number'];
-                $residence_address = $fetch['residence_address'];
-                $residence_location = $fetch['residence_location'];
-                $residence_direction = $fetch['residence_direction'];
-                $residence_gps = $fetch['residence_gps'];
-                $next_of_kin = $fetch['next_of_kin'];
-                $relationship = $fetch['relationship'];
-                $phone_of_kin = $fetch['phone_of_kin'];
-                $kin_residence = $fetch['kin_residence'];
-                $kin_residence_direction = $fetch['kin_residence_direction'];
-                $date_employed = $fetch['date_employed'];
-                $job_type = $fetch['job_type'];
-                $status = $fetch['status'];
+                $gender = $fetch['gender'];
+                $origin = $fetch['state_of_origin'];
+                $institution = $fetch['institution_attended'];
+                $course = $fetch['course_of_study'];
+                $platoon_name = $fetch['platoon_name'] ? $fetch['platoon_name'] : 'Platoon ' . $fetch['platoon_number'];
+                $platoon_off = $fetch['platoon_officer'];
+                $saed = $fetch['skill_name'];
+                $saed_inst = $fetch['instructor_name'];
+                $clearance = $fetch['clearance_status'];
+                $ppa = $fetch['ppa_posted'];
+                $address = $fetch['residence_address'];
+                $kin = $fetch['next_of_kin'];
+                $rel = $fetch['relationship'];
+                $kin_phone = $fetch['phone_of_kin'];
+                $date_arrived = $fetch['date_arrived'];
+                $status = $fetch['service_status'];
 
-                if($middlename != ""){
-                    $fullname = $firstname." ".$middlename." ".$lastname;
-                } else {
-                     $fullname = $firstname." ".$lastname;
-                }
+                $fullname = trim($lastname." ".$firstname." ".$middlename);
 
-                echo '<table class="table">
+                echo '<table class="table" style="width: 100%; border-collapse: collapse;">
                         <tr class="table_row logo">
-                            <td class="table_column logo">
-                                <img src="../images/nysc.png"/>
-                                <p>NYSC Camp MIS</p>
+                            <td colspan="2" style="text-align: center; padding: 10px; background: #008751; color: #fff;">
+                                <h3 style="margin: 0; color: #fff;">NATIONAL YOUTH SERVICE CORPS (NYSC)</h3>
+                                <p style="margin: 3px 0;">Orientation Camp Management Information System (MIS)</p>
                             </td>
                         </tr>
                         <tr class="table_row table_part">
-                            <td class="table_column">
-                                PERSONAL DATA
+                            <td colspan="2" style="background: #e9ecef; font-weight: bold; padding: 8px;">
+                                <i class="fa fa-user"></i> CORPS MEMBER BIO-DATA &amp; CAMP DEPLOYMENT
                             </td>
                         </tr>
                         <tr class="table_row">
-                            <td class="table_column table_head m-column">
-                                State Code 
-                            </td>
-                            <td class="table_column m-column">
-                                '.$employee_id.'
-                            </td><br>
-                            <td class="table_column p-column">
-                               <img src="../uploads/employees_photos/'.$employee_image.'"
-                            </td>
+                            <td style="width: 40%; font-weight: bold; padding: 8px; border-bottom: 1px solid #ddd;">State Code:</td>
+                            <td style="padding: 8px; border-bottom: 1px solid #ddd;"><b style="color: #008751;">'.$state_code.'</b></td>
                         </tr>
                         <tr class="table_row">
-                            <td class="table_column table_head m-column">
-                                Full Name
-                            </td>
-                            <td class="table_column m-column">
-                                '.$fullname.'
-                            </td>
+                            <td style="font-weight: bold; padding: 8px; border-bottom: 1px solid #ddd;">Full Name:</td>
+                            <td style="padding: 8px; border-bottom: 1px solid #ddd;"><b>'.$fullname.'</b></td>
                         </tr>
-                        <tr class="table_row clearfix">
-                            <td class="table_column table_head s-column">
-                                Posted PPA
-                            </td>
-                            <td class="table_column table_head s-column">
-                                Date of Camp Arrival
-                            </td>
-                            <td class="table_column table_head s-column">
-                                Service Status 
-                            </td>
-                            <td class="table_column s-column">
-                               '.$job_type.'
-                            </td>
-                            <td class="table_column s-column">
-                                '.$date_employed.'
-                            </td>
-                            <td class="table_column s-column">
-                                '.$status.'
-                            </td>
+                        <tr class="table_row">
+                            <td style="font-weight: bold; padding: 8px; border-bottom: 1px solid #ddd;">Call-up Number:</td>
+                            <td style="padding: 8px; border-bottom: 1px solid #ddd;"><code>'.$call_up.'</code></td>
                         </tr>
-                        <tr class="table_row clearfix">
-                            <td class="table_column table_head s-column">
-                                Phone number
-                            </td>
-                            <td class="table_column table_head s-column">
-                                National ID Type
-                            </td>
-                            <td class="table_column table_head s-column">
-                                National ID Number (Selected ID Type)
-                            </td>
-                            <td class="table_column s-column">
-                                '.$phone.'
-                            </td>
-                            <td class="table_column s-column">
-                                '.$id_type.'
-                            </td>
-                            <td class="table_column s-column">
-                                '.$id_number.'
-                            </td>
+                        <tr class="table_row">
+                            <td style="font-weight: bold; padding: 8px; border-bottom: 1px solid #ddd;">Gender / State of Origin:</td>
+                            <td style="padding: 8px; border-bottom: 1px solid #ddd;">'.$gender.' &bull; '.$origin.'</td>
                         </tr>
-                        <tr class="table_row clearfix">
-                            <td class="table_column table_head s-column">
-                                Residential Address
-                            </td>
-                            <td class="table_column table_head s-column">
-                                Institution Attended
-                            </td>
-                            <td class="table_column table_head s-column">
-                                Course/Programme
-                            </td>
-                            <td class="table_column s-column">
-                                '.$residence_address.'
-                            </td>
-                            <td class="table_column s-column">
-                                '.$residence_location.'
-                            </td>
-                            <td class="table_column s-column">
-                                '.$residence_gps.'
-                            </td>
+                        <tr class="table_row">
+                            <td style="font-weight: bold; padding: 8px; border-bottom: 1px solid #ddd;">Institution Attended:</td>
+                            <td style="padding: 8px; border-bottom: 1px solid #ddd;">'.$institution.'</td>
                         </tr>
-                        <tr class="table_row clearfix">
-                            <td class="table_column table_head l-column">
-                                CDA/Platoon in Camp
-                            </td>
-                            <td class="table_column l-column">
-                                '.$residence_direction.'
-                            </td>
+                        <tr class="table_row">
+                            <td style="font-weight: bold; padding: 8px; border-bottom: 1px solid #ddd;">Course of Study:</td>
+                            <td style="padding: 8px; border-bottom: 1px solid #ddd;">'.$course.'</td>
                         </tr>
                         <tr class="table_row table_part">
-                            <td class="table_column">
-                                Next of Kin
+                            <td colspan="2" style="background: #e9ecef; font-weight: bold; padding: 8px;">
+                                <i class="fa fa-flag"></i> ORIENTATION CAMP &amp; CLEARANCE DETAILS
                             </td>
                         </tr>
-                        <tr class="table_row kin_row clearfix">
-                            <td class="table_column table_head m-column">
-                                Full Name
-                            </td>
-                            <td class="table_column table_head m-column">
-                                Relationship to PCM
-                            </td>
-                            <td class="table_column m-column">
-                                '.$next_of_kin.'
-                            </td>
-                            <td class="table_column  m-column">
-                                '.$relationship.'
+                        <tr class="table_row">
+                            <td style="font-weight: bold; padding: 8px; border-bottom: 1px solid #ddd;">Assigned Platoon:</td>
+                            <td style="padding: 8px; border-bottom: 1px solid #ddd;"><b style="color: #008751;">'.$platoon_name.'</b> (Officer: '.$platoon_off.')</td>
+                        </tr>
+                        <tr class="table_row">
+                            <td style="font-weight: bold; padding: 8px; border-bottom: 1px solid #ddd;">SAED Vocation Track:</td>
+                            <td style="padding: 8px; border-bottom: 1px solid #ddd;"><b>'.$saed.'</b> <small style="color: #666;">(Instructor: '.$saed_inst.')</small></td>
+                        </tr>
+                        <tr class="table_row">
+                            <td style="font-weight: bold; padding: 8px; border-bottom: 1px solid #ddd;">Camp Clearance Status:</td>
+                            <td style="padding: 8px; border-bottom: 1px solid #ddd;">
+                                <span style="background: '.($clearance == 'Cleared' ? '#008751' : '#e67e22').'; color: #fff; padding: 4px 10px; border-radius: 4px; font-weight: bold;">'.$clearance.'</span>
                             </td>
                         </tr>
-                        <tr class="table_row kin_row clearfix">
-                            <td class="table_column table_head m-column">
-                                Phone number
-                            </td>
-                            <td class="table_column table_head m-column">
-                                Residential Address
-                            </td>
-                            <td class="table_column m-column">
-                               '.$phone_of_kin.'
-                            </td>
-                            <td class="table_column  m-column">
-                                '.$kin_residence.'
+                        <tr class="table_row">
+                            <td style="font-weight: bold; padding: 8px; border-bottom: 1px solid #ddd;">Place of Primary Assignment (PPA):</td>
+                            <td style="padding: 8px; border-bottom: 1px solid #ddd;"><b>'.$ppa.'</b></td>
+                        </tr>
+                        <tr class="table_row">
+                            <td style="font-weight: bold; padding: 8px; border-bottom: 1px solid #ddd;">Camp Arrival Date:</td>
+                            <td style="padding: 8px; border-bottom: 1px solid #ddd;">'.$date_arrived.' (Service Status: '.$status.')</td>
+                        </tr>
+                        <tr class="table_row table_part">
+                            <td colspan="2" style="background: #e9ecef; font-weight: bold; padding: 8px;">
+                                <i class="fa fa-phone"></i> CONTACT &amp; NEXT OF KIN INFORMATION
                             </td>
                         </tr>
-                        <tr class="table_row kin_row clearfix">
-                            <td class="table_column table_head l-column">
-                                CDA/Platoon in Camp
-                            </td>
-                            <td class="table_column l-column">
-                               '.$kin_residence_direction.'
-                            </td>
+                        <tr class="table_row">
+                            <td style="font-weight: bold; padding: 8px; border-bottom: 1px solid #ddd;">Phone Number:</td>
+                            <td style="padding: 8px; border-bottom: 1px solid #ddd;">'.$phone.'</td>
                         </tr>
-                        </table>
-
-                ';
+                        <tr class="table_row">
+                            <td style="font-weight: bold; padding: 8px; border-bottom: 1px solid #ddd;">Residential Address:</td>
+                            <td style="padding: 8px; border-bottom: 1px solid #ddd;">'.$address.'</td>
+                        </tr>
+                        <tr class="table_row">
+                            <td style="font-weight: bold; padding: 8px; border-bottom: 1px solid #ddd;">Next of Kin / Relationship:</td>
+                            <td style="padding: 8px; border-bottom: 1px solid #ddd;">'.$kin.' ('.$rel.') &mdash; Phone: '.$kin_phone.'</td>
+                        </tr>
+                      </table>';
             }
         } else {
-            echo '
-
-                 <tr class="table_row clearfix">
-                    <td class="table_column l-column">
-                        No Records Found in the system.
-                    </td>
-                </tr>
-            ';
+            echo '<div style="padding: 20px; text-align: center;">Record not found.</div>';
         }
+        exit;
     }
 
-    if($action == "delete"){    
-        $record_id = mysqli_real_escape_String($db_connect, $_POST['record_id']);
-
-        $getinfo = mysqli_query($db_connect, "DELETE FROM `sharp_emp` WHERE `sharp_emp`.`id` = '$record_id' ");
-
-        ob_end_clean();
-        if($getinfo){
-            echo json_encode(array("status"=>"success"));
-            exit();
+    if($action == "delete"){
+        $record_id = mysqli_real_escape_string($db_connect, $_POST['record_id']);
+        $del = mysqli_query($db_connect, "DELETE FROM `corps_members` WHERE id = '$record_id'");
+        if($del){
+            echo "success";
         } else {
-            echo json_encode(array("status"=>"failed"));
-            exit();
+            echo "error";
         }
+        exit;
     }
-
 ?>

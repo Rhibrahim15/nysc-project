@@ -2,49 +2,61 @@
 	ob_start();
 	include("../inc/db_connect.php");
 
-	
-		$record_id = mysqli_real_escape_string($db_connect, $_POST['record_id']);
-		$employee_id = mysqli_real_escape_string($db_connect, $_POST['employee_id']);
-		$firstname = mysqli_real_escape_string($db_connect, $_POST['firstname']);
-		$middlename = mysqli_real_escape_string($db_connect, $_POST['middlename']);
-		$lastname = mysqli_real_escape_string($db_connect, $_POST['lastname']);
-		$phone = mysqli_real_escape_string($db_connect, $_POST['phone']);
-		$jobtype = mysqli_real_escape_string($db_connect, $_POST['jobtype']);
-		$dateemployed = mysqli_real_escape_string($db_connect, $_POST['dateemployed']);
-		$resaddress = mysqli_real_escape_string($db_connect, $_POST['resaddress']);
-		$reslocation = mysqli_real_escape_string($db_connect, $_POST['reslocation']);
-		$gpsreslocation = mysqli_real_escape_string($db_connect, $_POST['gpsreslocation']);
-		$resdirection = mysqli_real_escape_string($db_connect, $_POST['resdirection']);
-		$passport_photo_name = mysqli_real_escape_string($db_connect, $_POST['passport_photo_name']);
-		$idnumber = mysqli_real_escape_string($db_connect, $_POST['idnumber']);
-		$idtype = mysqli_real_escape_string($db_connect, $_POST['idtype']);
-		$nationalID_name = mysqli_real_escape_string($db_connect, $_POST['nationalID_name']);
-		$fullname = mysqli_real_escape_string($db_connect, $_POST['fullname']);
-		$relationship = mysqli_real_escape_string($db_connect, $_POST['relationship']);
-		$kinphone = mysqli_real_escape_string($db_connect, $_POST['kinphone']);
-		$kinresaddress = mysqli_real_escape_string($db_connect, $_POST['kinresaddress']);
-		$kinresdirection = mysqli_real_escape_string($db_connect, $_POST['kinresdirection']);
-		$empstatus = mysqli_real_escape_string($db_connect, $_POST['empstatus']);
-	
+	$record_id = intval($_POST['record_id']);
+	$employee_id = mysqli_real_escape_string($db_connect, trim($_POST['employee_id']));
+	$idnumber = mysqli_real_escape_string($db_connect, trim($_POST['idnumber']));
+	$firstname = mysqli_real_escape_string($db_connect, trim($_POST['firstname']));
+	$middlename = mysqli_real_escape_string($db_connect, trim($_POST['middlename']));
+	$lastname = mysqli_real_escape_string($db_connect, trim($_POST['lastname']));
+	$phone = mysqli_real_escape_string($db_connect, trim($_POST['phone']));
+	$origin = mysqli_real_escape_string($db_connect, trim($_POST['kinresaddress']));
+	$institution = mysqli_real_escape_string($db_connect, trim($_POST['reslocation']));
+	$course = mysqli_real_escape_string($db_connect, trim($_POST['resdirection']));
+	$platoon_number = intval($_POST['gpsreslocation']);
+	$jobtype = mysqli_real_escape_string($db_connect, trim($_POST['jobtype']));
+	$clearance_status = mysqli_real_escape_string($db_connect, trim($_POST['kinresdirection']));
+	$dateemployed = mysqli_real_escape_string($db_connect, trim($_POST['dateemployed']));
+	$empstatus = mysqli_real_escape_string($db_connect, trim($_POST['empstatus']));
+	$resaddress = mysqli_real_escape_string($db_connect, trim($_POST['resaddress']));
+	$fullname = mysqli_real_escape_string($db_connect, trim($_POST['fullname']));
+	$relationship = mysqli_real_escape_string($db_connect, trim($_POST['relationship']));
+	$kinphone = mysqli_real_escape_string($db_connect, trim($_POST['kinphone']));
 
-		if($passport_photo_name != ""){
-			$query = "UPDATE sharp_emp SET employee_image = '$passport_photo_name' WHERE id = '$record_id' ; ";
-		}
+	$callup_verified = ($clearance_status === 'Cleared') ? 1 : 0;
+	$medicals_verified = ($clearance_status === 'Cleared') ? 1 : 0;
+	$biometrics_verified = ($clearance_status === 'Cleared') ? 1 : 0;
 
-		if($nationalID_name != ""){
-			$query .= "UPDATE sharp_emp SET id_card_image = '$nationalID_name' WHERE id = '$record_id' ; ";
-		}
+	$sql = "UPDATE corps_members SET 
+		state_code = '$employee_id',
+		call_up_number = '$idnumber',
+		first_name = '$firstname',
+		middle_name = '$middlename',
+		last_name = '$lastname',
+		phone = '$phone',
+		state_of_origin = '$origin',
+		institution_attended = '$institution',
+		course_of_study = '$course',
+		platoon_number = '$platoon_number',
+		clearance_status = '$clearance_status',
+		callup_verified = '$callup_verified',
+		medicals_verified = '$medicals_verified',
+		biometrics_verified = '$biometrics_verified',
+		ppa_posted = '$jobtype',
+		residence_address = '$resaddress',
+		next_of_kin = '$fullname',
+		relationship = '$relationship',
+		phone_of_kin = '$kinphone',
+		date_arrived = '$dateemployed',
+		service_status = '$empstatus'
+		WHERE id = '$record_id'";
 
-		$query .= "UPDATE sharp_emp SET employee_id = '$employee_id', first_name = '$firstname', middle_name = '$middlename', last_name = '$lastname', phone = '$phone', id_type = '$idtype', id_number = '$idnumber', residence_address = '$resaddress', residence_location = '$reslocation', residence_direction = '$resdirection', residence_gps = '$gpsreslocation', next_of_kin = '$fullname', relationship = '$relationship', phone_of_kin = '$kinphone', kin_residence = '$kinresaddress', kin_residence_direction = '$kinresdirection', date_employed = '$dateemployed', job_type = '$jobtype', status = '$empstatus' WHERE id = '$record_id' ; ";
-
-		ob_end_clean();			
-		if(mysqli_multi_query($db_connect, $query)){
-
-			echo json_encode(array("status" => "Success"));
-			exit();			
-		} else {
-			echo json_encode(array("status" => "failed"));
-			exit();
-		}
-
+	$query = mysqli_query($db_connect, $sql);
+	ob_end_clean();			
+	if($query){
+		echo json_encode(array("status" => "Success"));
+		exit();			
+	} else {
+		echo json_encode(array("status" => "failed"));
+		exit();
+	}
 ?>
