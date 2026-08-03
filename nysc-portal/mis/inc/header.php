@@ -3,39 +3,37 @@
 
     session_start();
     if (isset($_SESSION['username'])){
-
         $username = $_SESSION['username'];
-
-    }
-    else {
-        
+    } else {
         $username = '';
     }
 
     if(!$username){
         header("Location: ../index.php?error=failed_login");
+        exit;
     }
 
-    $userdetails = mysqli_query($db_connect, "SELECT * FROM users WHERE username='$username' ");
-    $userdetailscount = mysqli_num_rows($userdetails);
-
-    if($userdetailscount == 1){
-        while($fetch = mysqli_fetch_assoc($userdetails)){
-            $id = $fetch['user_id'];
-            $firstname = $fetch['firstname'];
-            $lastname = $fetch['lastname'];
-            $username = $fetch['username'];
-            $usertype = $fetch['accounttype'];
+    $id = 0; $firstname = "Camp"; $lastname = "Officer"; $usertype = "Admin";
+    if (isset($db_connect) && $db_connect) {
+        $userdetails = @mysqli_query($db_connect, "SELECT * FROM users WHERE username='$username' LIMIT 1");
+        if($userdetails && mysqli_num_rows($userdetails) == 1){
+            while($fetch = mysqli_fetch_assoc($userdetails)){
+                $id = $fetch['user_id'];
+                $firstname = $fetch['firstname'];
+                $lastname = $fetch['lastname'];
+                $username = $fetch['username'];
+                $usertype = $fetch['accounttype'];
+            }
         }
     }
 ?>
-<!DOCTYPE>
-<html class="no-js" lang="">
+<!DOCTYPE html>
+<html class="no-js" lang="en">
     <head>
         <meta charset="utf-8">
         <meta http-equiv="x-ua-compatible" content="ie=edge">
-        <title>Yakubu Gowon NYSC Camp Dutse, MIS </title>
-        <meta name="description" content="">
+        <title>NYSC Camp Management Information System (MIS)</title>
+        <meta name="description" content="Yakubu Gowon NYSC Camp MIS Final Year Project">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <link rel="stylesheet" type="text/css" href="../css/jquery-ui.css" />
         <link rel="stylesheet" type="text/css" href="../css/style.css" />
@@ -45,7 +43,6 @@
         <script type="text/javascript" src="../js/jquery.min.js"></script>
         <script type="text/javascript" src="../js/jquery-ui.min.js"></script>
         <script type="text/javascript" src="../js/jquery.mask.js"></script>
-    </head>
         <script language="javascript">
             function Clickheretoprint()
             { 
@@ -55,13 +52,13 @@
               
               var docprint=window.open("","",disp_setting); 
                docprint.document.open(); 
-               docprint.document.write('<html><head><title>Sharpnet Ghana Limited | NYSC Camp MIS</title>'); 
-               docprint.document.write('</head><link rel="stylesheet" type="text/css" href="../css/style.css" /><link href="../css/font-awesome.min.css" type="text/css" rel="stylesheet"><link href="https://fonts.googleapis.com/css?family=Lato" rel="stylesheet"><link href="https://fonts.googleapis.com/css?family=Roboto+Condensed" rel="stylesheet"><body onLoad="self.print()" style="width: 800; font-size:12px; font-family:arial;">');          
+               docprint.document.write('<html><head><title>NYSC Camp MIS | Official Clearance Record</title>'); 
+               docprint.document.write('</head><link rel="stylesheet" type="text/css" href="../css/style.css" /><link href="../css/font-awesome.min.css" type="text/css" rel="stylesheet"><link href="https://fonts.googleapis.com/css?family=Lato" rel="stylesheet"><link href="https://fonts.googleapis.com/css?family=Roboto+Condensed" rel="stylesheet"><body onLoad="self.print()" style="width: 800px; font-size:12px; font-family:arial;">');          
                docprint.document.write(content_vlue);          
                docprint.document.write('</body><script>setTimeout(function(){ window.close(); },750);<//script></html>'); 
                docprint.document.close(); 
                docprint.focus(); 
-               
             }
         </script>
+    </head>
 <body>

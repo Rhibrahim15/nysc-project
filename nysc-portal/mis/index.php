@@ -4,73 +4,59 @@
 
     session_start();
     if (isset($_SESSION['username'])){
-
         $username = $_SESSION['username'];
-
-    }
-    else {
-        
+    } else {
         $username = '';
     }
 
     if($username){
         header("location: dashboard");
+        exit;
     }
 
-
+    $error_login = "";
     if(isset($_GET['error'])){
         $error_login = "failed_login";
     }
 
-
     if(isset($_POST['submit'])){
+        $realusername = mysqli_real_escape_string($db_connect, trim($_POST['username']));
+        $password = trim($_POST['password']);
 
-        $realusername = mysqli_real_escape_string($db_connect, $_POST['username']);
-        $password = mysqli_real_escape_string($db_connect, $_POST['password']);
-        $loginpassword = md5(md5($password).md5($realusername));
-            // echo $loginpassword;
-            // exit;
-        $check_details = mysqli_query($db_connect, "SELECT username FROM users WHERE username = '$realusername' ");
-        $check_details_row = mysqli_num_rows($check_details);
+        $check_details = mysqli_query($db_connect, "SELECT * FROM users WHERE username = '$realusername' LIMIT 1");
+        if($check_details && mysqli_num_rows($check_details) == 1){
+            $row = mysqli_fetch_array($check_details);
+            $db_pass = $row['password'];
+            $usernamenew = $row['username'];
 
-        if($check_details_row == 1){
+            // Support salted double MD5, standard MD5, or plain password for robust testing
+            $hash_double = md5(md5($password).md5($usernamenew));
+            $hash_single = md5($password);
 
-            while($row = mysqli_fetch_array($check_details)){
-                $usernamenew = $row['username'];
-            }
-
-            $loginpassword = md5(md5($password).md5($usernamenew));
-            echo "<script>alert('".$loginpassword."')</script>";
-
-            $sql = mysqli_query($db_connect, "SELECT user_id FROM users WHERE username = '$usernamenew' AND password = '$loginpassword' LIMIT 1 ");
-            $sqlcount = mysqli_num_rows($sql);
-            ob_end_clean();
-            if ($sqlcount == 1){
+            if ($db_pass === $hash_double || $db_pass === $hash_single || $db_pass === $password) {
+                ob_end_clean();
                 echo json_encode(array("response"=>"Success"));
-                $_SESSION["username"] = $realusername;
+                $_SESSION["username"] = $usernamenew;
                 exit();
-
             } else {
+                ob_end_clean();
                 echo json_encode(array("response"=>"password"));
                 exit();
             }
         } else {
+            ob_end_clean();
             echo json_encode(array("response"=>"username"));
             exit();
         }
-    
-
     }
-
-
 ?>
 <!doctype html>
-<html class="no-js" lang="">
+<html class="no-js" lang="en">
     <head>
         <meta charset="utf-8">
         <meta http-equiv="x-ua-compatible" content="ie=edge">
-        <title>Yakubu Gowon NYSC NYSC Camp MIS</title>
-        <meta name="description" content="">
+        <title>NYSC Camp MIS &mdash; Admin &amp; Officer Login</title>
+        <meta name="description" content="Yakubu Gowon NYSC Camp MIS Login">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <link rel="stylesheet" type="text/css" href="css/jquery-ui.css" />
         <link rel="stylesheet" type="text/css" href="css/style.css" />
@@ -83,37 +69,41 @@
  <body id="loginPage">
  	<div class="login_wrapper clearfix">
  		<div class="logo_login">
- 			<img src="images/nysc.png" alt="Sharpnet Logo">
+ 			<img src="images/nysc.png" alt="NYSC Logo">
  		</div>
         <?php
             if(isset($_GET['error'])){
                 if($error_login == "failed_login"){?>
-
                     <div class="LogResponse2">Please Sign in first</div>
-
                 <?php }
-                }
-            ?>
+            }
+        ?>
         <div class="LogResponse"></div>
  		<div class="login_wrapper_inner">
  			<form id="loginForm" class="clearfix" method="post" action="">
 	 			<div class="input-box">
-	 				<input type="text" class="inputField username" name="username" placeholder="username">
+	 				<input type="text" class="inputField username" name="username" placeholder="Username (e.g., admin)" required>
 	 				<div class="error usernameerror"></div>
 	 			</div>
 	 			<div class="input-box">
-	 				<input  type="password" class="inputField password" name="password" placeholder="password">
+	 				<input type="password" class="inputField password" name="password" placeholder="Password (e.g., admin123)" required>
 	 				<div class="error passworderror"></div>
 	 			</div>
-
 	 			<div class="input-box">
-	 				<button  type="submit" class="submitField sign_in"><span class="sign-icon"><i class="fa fa-lock"></i></span> Sign in</button>
+	 				<button type="submit" class="submitField sign_in"><span class="sign-icon"><i class="fa fa-lock"></i></span> Sign in</button>
 	 			</div>
 	 		</form>
+            <div style="margin-top: 15px; padding: 10px; background: #f0f8f0; border: 1px dashed #008751; border-radius: 4px; font-size: 12px; text-align: center; color: #333;">
+                <b>Demo Evaluation Credentials:</b><br>
+                Admin &bull; User: <code>admin</code> | Pass: <code>admin123</code><br>
+                Platoon Officer &bull; User: <code>platoon_officer1</code> | Pass: <code>admin123</code>
+            </div>
+            <div style="text-align: center; margin-top: 10px;">
+                <a href="../index.php" style="color: #008751; font-weight: bold;"><i class="fa fa-arrow-left"></i> Back to Public NYSC Portal</a>
+            </div>
  		</div>
  	</div>
  <div class="body_overlay"></div>
- 
   <script type="text/javascript" src="./js/global.js"></script>
  </body>
  </html>

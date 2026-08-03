@@ -1,9 +1,8 @@
   <hr>
 
       <footer>
-        <p>Copyright &copy; Yakubu Gowon NYSC Camp Dutse, MIS .</p>
+        <p>Copyright &copy; 2026 Yakubu Gowon NYSC Camp, Dutse &mdash; Camp Management Information System (MIS).</p>
 		<div class="pull-right_foot">
-		Programmed by: JIGPOLY-CSC-2024
+		<b>B.Sc. / HND Final Year Computer Science Project</b> &bull; NYSC Orientation Camp Portal
 		</div>
-		
       </footer>

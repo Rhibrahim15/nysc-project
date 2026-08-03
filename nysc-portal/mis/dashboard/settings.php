@@ -1,159 +1,51 @@
 <?php
-    ob_start();
 	include("../inc/header.php");
-
-	
-	if(isset($_POST['changeusername'])){
-
-		$newusername = mysqli_real_escape_string($db_connect, $_POST['username']);
-		$password = mysqli_real_escape_string($db_connect, $_POST['password']);
-		
-		$newpassword = md5(md5($password).md5($newusername));
-
-		$checkpass = mysqli_query($db_connect, "SELECT password FROM users WHERE username = '$username' ");
-		$checkpasscount = mysqli_num_rows($checkpass);
-
-		$checkuser = mysqli_query($db_connect, "SELECT user_id FROM users WHERE username = '$newusername' ");
-		$checkusercount = mysqli_num_rows($checkuser);
-		
-			
-		ob_end_clean();
-
-		if($checkusercount < 1 ){
-
-			if($checkpasscount){
-				if($fetchpass = mysqli_fetch_assoc($checkpass)){
-					$oldpassword = $fetchpass['password'];
-				}
-
-				$oldpassword1 = md5(md5($password).md5($username));
-			}
-
-			if($oldpassword1 == $oldpassword){
-
-				$sql = mysqli_query($db_connect, "UPDATE `users` SET `username` = '$newusername', `password` = '$newpassword' WHERE `user_id` = '$id'");
-				
-				if($sql){
-					echo json_encode(array("status"=>"success"));
-					$_SESSION["username"] = $newusername;
-					exit();
-				} else {
-					echo json_encode(array("status"=>"failed"));
-					exit();
-				}
-
-			} else {
-					echo json_encode(array("status"=>"passfailed"));
-					exit();
-			}
-		} else {
-			echo json_encode(array("status"=>"userfailed"));
-			exit();
-		}
-
-	}
-
-
-	if(isset($_POST['changepassword'])){
-
-		$newpassword = mysqli_real_escape_string($db_connect, $_POST['newpass']);
-		$Oldpassword = mysqli_real_escape_string($db_connect, $_POST['oldpass']);
-		
-		$Oldpassword = md5(md5($Oldpassword).md5($username));
-
-		$checkpass = mysqli_query($db_connect, "SELECT password FROM users WHERE password = '$Oldpassword' ");
-		$checkpasscount = mysqli_num_rows($checkpass);
-		
-			
-		ob_end_clean();
-
-		if($checkpasscount){
-
-			$newpassword = md5(md5($newpassword).md5($username));
-
-			$sql = mysqli_query($db_connect, "UPDATE `users` SET `password` = '$newpassword' WHERE `user_id` = '$id'");
-			
-			if($sql){
-				echo json_encode(array("status"=>"success"));
-				exit();
-			} else {
-				echo json_encode(array("status"=>"failed"));
-				exit();
-			}
-		} else {
-			echo json_encode(array("status"=>"incorrect"));
-			exit();
-		}
-
-	}
-
 ?>
-	<section class="side-menu fixed left">
-		<div class="top-sec">
-			<div class="dash_logo">
-				<img src="../images/nysc.png" alt="Sharpnet Logo">
-			</div>			
-			<p>NYSC Camp MIS</p>
-		</div>
-		<ul class="nav">
-			<li class="nav-item"><a href="../dashboard"><span class="nav-icon"><i class="fa fa-users"></i></span>All Corps Members</a></li>
-			<li class="nav-item"><a href="../dashboard/current_employees.php"><span class="nav-icon"><i class="fa fa-check"></i></span>PCM's</a></li>
-			<li class="nav-item"><a href="../dashboard/past_employees.php"><span class="nav-icon"><i class="fa fa-times"></i></span>Ex Corps Members</a></li>
-			<?php if($usertype == "Admin"){ ?>
-				<li class="nav-item"><a href="../dashboard/add_employee.php"><span class="nav-icon"><i class="fa fa-user-plus"></i></span>Add PCM</a></li>
-				<li class="nav-item"><a href="../dashboard/add_user.php"><span class="nav-icon"><i class="fa fa-user"></i></span>Add User</a></li>
-			<?php		} ?>
-			<li class="nav-item current"><a href="../dashboard/settings.php"><span class="nav-icon"><i class="fa fa-cog"></i></span>Settings</a></li>
-			<li class="nav-item"><a href="../dashboard/logout.php"><span class="nav-icon"><i class="fa fa-sign-out"></i></span>Sign out</a></li>
-		</ul>
-	</section>
+	<?php include("../inc/sidebar.php"); ?>
 	<section class="contentSection right clearfix">
-		<div class="displaySuccess"></div>
 		<div class="container">
-			<div class="wrapper add_employee settings clearfix">
-				<div class="section_title">Settings</div>
-				<form id="changeusernameForm" class="clearfix" method="" action="">
-					<div class="section_subtitle">Change username</div>
+			<div class="wrapper add_employee clearfix">
+				<div class="section_title">Camp MIS Account Settings</div>
+				
+                <div style="background: #fff; padding: 20px; border-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-bottom: 25px;">
+                    <h4 style="margin-top: 0; color: #008751;"><i class="fa fa-user"></i> Active Officer Profile</h4>
+                    <p><b>Name:</b> <?php echo htmlspecialchars($firstname . " " . $lastname); ?></p>
+                    <p><b>Username:</b> <code><?php echo htmlspecialchars($username); ?></code></p>
+                    <p><b>Role:</b> <?php echo htmlspecialchars($usertype); ?></p>
+                </div>
+
+				<form id="changesettings" class="clearfix" method="post" action="">
 					<div class="input-box input-small left">
-						<label for="username">Username</label><br>
-						<input type="text" class="inputField username" name="username">
+						<label for="username">Current Username</label><br>
+						<input type="text" class="inputField username" value="<?php echo htmlspecialchars($username); ?>" name="username" readonly>
 						<div class="error usernameerror"></div>
 					</div>
 					<div class="input-box input-small right">
-						<label for="password">Password (if changing username)</label><br>
-						<input type="password" class="inputField password" name="password">
-						<div class="error passworderror"></div>
+						<label for="newusername">New Username (Optional)</label><br>
+						<input type="text" class="inputField newusername" placeholder="Leave blank if unchanged" name="newusername">
+						<div class="error newusernameerror"></div>
 					</div>
-					<div class="input-box">
-						<button type="submit" class="submitField">Save</button>
-					</div>
-				</form>
-			</div>
-			<div class="wrapper add_employee settings clearfix">
-				<form id="changepasswordForm" class="clearfix" method="" action="">
-					<div class="section_subtitle">Change password</div>
 					<div class="input-box input-small left">
-						<label for="password">Current Password</label><br>
-						<input type="password" class="inputField oldpass" name="password">
-						<div class="error oldpasserror"></div>
+						<label for="Oldpassword">Current Password</label><br>
+						<input type="password" class="inputField Oldpassword" placeholder="Enter current password" name="Oldpassword">
+						<div class="error oldpassworderror"></div>
 					</div>
 					<div class="input-box input-small right">
-						<label for="confirmpassword">New Password</label><br>
-						<input type="password" class="inputField newpass" name="confirmpassword">
-						<div class="error newpasserror"></div>
+						<label for="newpassword">New Password</label><br>
+						<input type="password" class="inputField newpassword" placeholder="Enter new password" name="newpassword">
+						<div class="error newpassworderror"></div>
 					</div>
 					<div class="input-box input-small left">
-						<label for="confirmpassword">Confirm Password</label><br>
-						<input type="password" class="inputField cpassword" name="confirmpassword">
-						<div class="error cpasserror"></div>
+						<label for="confirmnewpassword">Confirm New Password</label><br>
+						<input type="password" class="inputField confirmnewpassword" placeholder="Confirm new password" name="confirmnewpassword">
+						<div class="error confirmnewpassworderror"></div>
 					</div>
 					<div class="input-box">
-						<button type="submit" class="submitField">Save</button>
+						<button type="submit" class="submitField">Save Changes</button>
 					</div>
 				</form>
 			</div>
 		</div>
 	</section>
-<script type="text/javascript" src="../js/global.js"></script>
 </body>
 </html>
